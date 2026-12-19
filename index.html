@@ -34,6 +34,8 @@ button,input,select{font:inherit}.top{height:82px;padding:0 4vw;display:flex;ali
  <div id="trackingSteps" style="display:flex;gap:5px;margin-top:15px"></div>
 </div>
 <button class="primary" id="newOrder">Start a new order</button></div></div>
+
+<div class="modal" id="trackModal"><div class="dialog"><h2>Track your order</h2><p>Enter your order number or check your latest order on this device.</p><label class="field"><span>Order number</span><input id="trackOrderInput" placeholder="Example: CG-1234567" autocomplete="off"></label><div id="trackError" style="color:#a13d2e;font-size:.8rem;min-height:18px"></div><div id="trackResult" style="background:#f0e5d6;border-radius:12px;padding:16px;margin:10px 0;display:none"><b id="trackResultId" style="color:#79553c"></b><div id="trackResultStatus" style="font-weight:800;color:#79553c;font-size:1.3rem;margin:12px 0 5px"></div><div id="trackResultMessage" style="font-size:.85rem;color:#817365"></div><div id="trackResultSteps" style="display:flex;gap:5px;margin-top:15px"></div><small id="trackResultUpdated" style="display:block;color:#817365;margin-top:12px"></small></div><div class="actions"><button class="secondary" id="closeTracking">Close</button><button class="primary" id="trackOrderButton">Track order</button></div></div></div>
 <script>
 const photo='https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680732551.jpg';
 const menu={
@@ -84,6 +86,18 @@ async function refreshTracking(id){
  }catch(e){document.getElementById('trackingUpdated').textContent='Reconnecting…'}
 }
 function startTracking(id){if(trackingTimer)clearInterval(trackingTimer);refreshTracking(id);trackingTimer=setInterval(()=>refreshTracking(id),4000)}
+
+
+const trackStages=['Pending','Preparing','Ready'];
+const trackMessages={Pending:'Your order has been received. Waiting for the staff to accept it.',Preparing:'Your order is being prepared. ☕',Ready:'Your order is ready to serve! Please proceed to the pickup counter. ❤️'};
+let externalTrackTimer=null,externalTrackId='';
+const trackModal=document.getElementById('trackModal');
+function openTrackModal(){trackModal.classList.add('show');const saved=localStorage.getItem('cupOfGraceLastOrder');if(saved){document.getElementById('trackOrderInput').value=saved;trackExternal(saved)}else{document.getElementById('trackOrderInput').focus()}}
+async function trackExternal(id){const value=(id||document.getElementById('trackOrderInput').value).trim().toUpperCase();const error=document.getElementById('trackError');if(!value){error.textContent='Please enter your order number.';return}externalTrackId=value;document.getElementById('trackOrderInput').value=value;localStorage.setItem('cupOfGraceLastOrder',value);document.getElementById('trackResult').style.display='block';error.textContent='Checking order…';try{const r=await fetch('https://cup-of-grace-orders-api.cupofgrace-orders.workers.dev/orders/'+encodeURIComponent(value),{cache:'no-store'});const o=await r.json().catch(()=>({}));if(!r.ok||!o.id)throw Error('Order not found. Please check your order number.');const raw=o.status||'Pending',status=raw==='Accepted'?'Preparing':raw==='Completed'?'Ready':raw,idx=trackStages.indexOf(status);document.getElementById('trackResultId').textContent=o.id;document.getElementById('trackResultStatus').textContent=status==='Ready'?'READY TO SERVE':status.toUpperCase();document.getElementById('trackResultMessage').textContent=trackMessages[status]||'Please ask the cashier for an update.';document.getElementById('trackResultSteps').innerHTML=trackStages.map((s,i)=>'<span style="height:8px;flex:1;border-radius:8px;background:'+(idx>=i?'#79553c':'#d8cabb')+'"></span>').join('');document.getElementById('trackResultUpdated').textContent='Updated '+new Date().toLocaleTimeString()+' · Refreshes every 4 seconds';error.textContent='';if(externalTrackTimer)clearInterval(externalTrackTimer);externalTrackTimer=setInterval(()=>trackExternal(externalTrackId),4000)}catch(e){error.textContent=e.message}}
+document.getElementById('openTracking').onclick=openTrackModal;
+document.getElementById('closeTracking').onclick=()=>{trackModal.classList.remove('show');if(externalTrackTimer)clearInterval(externalTrackTimer);externalTrackTimer=null};
+document.getElementById('trackOrderButton').onclick=()=>trackExternal();
+document.getElementById('trackOrderInput').addEventListener('keydown',e=>{if(e.key==='Enter')trackExternal()});
 
 renderCategories();renderProducts();renderCart();
 </script>
