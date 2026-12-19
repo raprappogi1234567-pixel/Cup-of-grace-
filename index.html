@@ -68,19 +68,19 @@ document.getElementById('orderHere').onclick=()=>{orderMode='Order Here';startMe
 function startMenu(){document.getElementById('welcome').style.display='none';document.body.classList.add('ordering');document.getElementById('modeLabel').textContent='Order Here · Freshly made with grace';window.scrollTo({top:0,behavior:'smooth'})}
 
 
-const trackingStages=['Pending','Accepted','Preparing','Ready','Completed'];
-const trackingMessages={Pending:'Your order has been received. Waiting for the cashier to accept it.',Accepted:'The cashier accepted your order.',Preparing:'Your drinks are now being prepared. ☕',Ready:'Your order is ready! Please proceed to the pickup counter.',Completed:'Order completed. Thank you for choosing Cup of Grace! ❤️',Rejected:'Sorry, the cashier could not accept this order. Please ask the cashier for help.'};
+const trackingStages=['Pending','Preparing','Ready'];
+const trackingMessages={Pending:'Your order has been received. Waiting for the staff to accept it.',Preparing:'Your order has been accepted. Your drinks are now being prepared. ☕',Ready:'Your order is ready to serve! Please proceed to the pickup counter. ❤️'};
 async function refreshTracking(id){
  try{
   const r=await fetch('https://cup-of-grace-orders-api.cupofgrace-orders.workers.dev/orders/'+encodeURIComponent(id),{cache:'no-store'});
   if(!r.ok)throw Error('Status unavailable');
   const o=await r.json();if(!o||!o.id)throw Error('Order not found');
-  const status=o.status||'Pending',idx=trackingStages.indexOf(status);
+  const rawStatus=o.status||'Pending',status=rawStatus==='Accepted'?'Preparing':rawStatus==='Completed'?'Ready':rawStatus,idx=trackingStages.indexOf(status);
   document.getElementById('trackingStatus').textContent=status;
   document.getElementById('trackingMessage').textContent=trackingMessages[status]||'Please ask the cashier for an update.';
   document.getElementById('trackingUpdated').textContent='Updated '+new Date().toLocaleTimeString();
   document.getElementById('trackingSteps').innerHTML=trackingStages.map((s,i)=>'<div title="'+s+'" style="height:8px;flex:1;border-radius:8px;background:'+(idx>=i?'#79553c':'#d8cabb')+'"></div>').join('');
-  if(status==='Completed'||status==='Rejected'){if(trackingTimer)clearInterval(trackingTimer);trackingTimer=null}
+  if(status==='Ready'||status==='Rejected'){if(trackingTimer)clearInterval(trackingTimer);trackingTimer=null}
  }catch(e){document.getElementById('trackingUpdated').textContent='Reconnecting…'}
 }
 function startTracking(id){if(trackingTimer)clearInterval(trackingTimer);refreshTracking(id);trackingTimer=setInterval(()=>refreshTracking(id),4000)}
