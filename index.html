@@ -71,18 +71,18 @@ button,input,select{font:inherit}.top{height:82px;padding:0 4vw;display:flex;ali
 const photo='https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680732551.jpg';
 const menu={
 'Milk & Matcha':[
-{name:'Matcha',prices:{Small:85,Medium:120,Large:150},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680738612.jpg'},
-{name:'Strawberry Matcha',prices:{Small:90,Medium:130,Large:160},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680741766.jpg'},
-{name:'Strawberry Choco',prices:{Small:90,Medium:120,Large:150},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680744750.jpg'},
-{name:'Chocolate Milk',prices:{Small:85,Medium:120,Large:150},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680747261.jpg'},
-{name:'Strawberry Milk',prices:{Small:85,Medium:120,Large:150},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680750839.jpg'}],
+{name:'Matcha',prices:{Small:85,Medium:120,Large:150}},
+{name:'Strawberry Matcha',prices:{Small:90,Medium:130,Large:160}},
+{name:'Strawberry Choco',prices:{Small:90,Medium:120,Large:150}},
+{name:'Chocolate Milk',prices:{Small:85,Medium:120,Large:150}},
+{name:'Strawberry Milk',prices:{Small:85,Medium:120,Large:150}}],
 'Coffee':[
-{name:'Caramel Macchiato',prices:{Medium:130,Large:155},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680753229.jpg'},
-{name:'Salted Caramel',prices:{Medium:130,Large:155},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680759045.jpg'},
-{name:'Salted Latte',prices:{Medium:120,Large:150},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680762067.jpg'},
-{name:'Mocha',prices:{Medium:120,Large:150},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680771256.jpg'},
-{name:'Spanish Latte',prices:{Medium:120,Large:150},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680790982.jpg'},
-{name:'Honey Latte',prices:{Medium:120,Large:150},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680796880.jpg'}]
+{name:'Caramel Macchiato',prices:{Medium:130,Large:155}},
+{name:'Salted Caramel',prices:{Medium:130,Large:155}},
+{name:'Salted Latte',prices:{Medium:120,Large:150}},
+{name:'Mocha',prices:{Medium:120,Large:150}},
+{name:'Spanish Latte',prices:{Medium:120,Large:150}},
+{name:'Honey Latte',prices:{Medium:120,Large:150}}]
 };
 let category=Object.keys(menu)[0],selected=null,cart=[],orderMode="",customer={},trackingTimer=null;
 const peso=n=>'₱'+Number(n).toLocaleString('en-PH');
