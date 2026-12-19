@@ -89,17 +89,17 @@ const peso=n=>'₱'+Number(n).toLocaleString('en-PH');
 const cats=document.getElementById('categories'),products=document.getElementById('products');
 function renderCategories(){cats.innerHTML=Object.keys(menu).map(c=>'<button class="cat '+(c===category?'active':'')+'" data-cat="'+c+'">'+c+'</button>').join('');cats.querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderCategories();renderProducts()})}
 const productPhotos={
-'Matcha':'https://images.unsplash.com/photo-1779381637013-30b00a2b7d5e?auto=format&fit=crop&w=900&q=85',
-'Strawberry Matcha':'https://images.unsplash.com/photo-1751033390130-cdc5a6082089?auto=format&fit=crop&w=900&q=85',
-'Strawberry Choco':'https://images.unsplash.com/photo-1584649258298-7ecf2437f769?auto=format&fit=crop&w=900&q=85',
-'Chocolate Milk':'https://images.unsplash.com/photo-1584649258298-7ecf2437f769?auto=format&fit=crop&w=900&q=85',
-'Strawberry Milk':'https://images.unsplash.com/photo-1587563974939-ce5e541569ae?auto=format&fit=crop&w=900&q=85',
-'Caramel Macchiato':'https://images.unsplash.com/photo-1790877740709-00398163c8ca?auto=format&fit=crop&w=900&q=85',
-'Salted Caramel':'https://images.unsplash.com/photo-1790877740709-00398163c8ca?auto=format&fit=crop&w=900&q=85',
-'Salted Latte':'https://images.unsplash.com/photo-1527156231393-7023794f363c?auto=format&fit=crop&w=900&q=85',
-'Mocha':'https://images.unsplash.com/photo-1584649258298-7ecf2437f769?auto=format&fit=crop&w=900&q=85',
-'Spanish Latte':'https://images.unsplash.com/photo-1527156231393-7023794f363c?auto=format&fit=crop&w=900&q=85',
-'Honey Latte':'https://images.unsplash.com/photo-1527156231393-7023794f363c?auto=format&fit=crop&w=900&q=85'
+'Matcha':'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=900&q=85',
+'Strawberry Matcha':'https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=900&q=85',
+'Strawberry Choco':'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=900&q=85',
+'Chocolate Milk':'https://images.unsplash.com/photo-1605719166338-6c1c7b1b2e6b?auto=format&fit=crop&w=900&q=85',
+'Strawberry Milk':'https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=900&q=85',
+'Caramel Macchiato':'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=85',
+'Salted Caramel':'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=900&q=85',
+'Salted Latte':'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85',
+'Mocha':'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=900&q=85',
+'Spanish Latte':'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=85',
+'Honey Latte':'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=900&q=85'
 };
 function renderProducts(){document.getElementById('sectionTitle').textContent=category;products.innerHTML=menu[category].map((p,i)=>'<article class="product"><div class="product-art"><img src="'+(productPhotos[p.name]||'')+'" alt="'+p.name+' drink photo" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'"></div><div class="product-body"><h3>'+p.name+'</h3><div class="desc">Made fresh for you</div><div class="price">'+(Object.keys(p.prices).length===2?peso(p.prices.Medium)+' – '+peso(p.prices.Large):peso(p.prices.Small)+' – '+peso(p.prices.Large))+'</div><button class="add" data-index="'+i+'">Choose drink +</button></div></article>').join('');products.querySelectorAll('button').forEach(b=>b.onclick=()=>openCustomize(menu[category][Number(b.dataset.index)]))}
 function openCustomize(p){selected=p;document.getElementById('customName').textContent=p.name;document.getElementById('size').innerHTML=Object.entries(p.prices).map(([s,v])=>'<option value="'+s+'">'+s+' · '+peso(v)+'</option>').join('');document.getElementById('addon').value='0';document.getElementById('customModal').classList.add('show')}
