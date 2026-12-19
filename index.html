@@ -26,7 +26,14 @@ button,input,select{font:inherit}.top{height:82px;padding:0 4vw;display:flex;ali
 
 <div class="modal" id="customModal"><div class="dialog"><h2 id="customName">Customize drink</h2><p>Make it just the way you like it.</p><label class="field"><span>Size</span><select id="size"></select></label><label class="field"><span>Add-ons</span><select id="addon"><option value="0">No add-on</option><option value="30">Salted Cream +₱30</option><option value="10">Syrup +₱10</option></select></label><div class="actions"><button class="secondary" id="cancelCustom">Cancel</button><button class="primary" id="addCustom">Add to order</button></div></div></div>
 <div class="modal" id="checkoutModal"><div class="dialog"><h2>Almost there!</h2><p>Enter your name and preferred payment method. Please pay at the cashier.</p><label class="field"><span>Customer name</span><input id="customerName" placeholder="Your name" autocomplete="name"></label><label class="field"><span>Payment method</span><select id="payment"><option>Cash at cashier</option><option>GCash at cashier</option></select></label><div class="actions"><button class="secondary" id="cancelCheckout">Back</button><button class="primary" id="placeOrder">Confirm order</button></div></div></div>
-<div class="modal" id="doneModal"><div class="dialog receipt"><div class="check">✓</div><div class="eyebrow">Order received on this kiosk</div><h2>Thank you!</h2><div class="order-number" id="orderNumber">CG-001</div><p id="receiptText">Please proceed to the cashier to confirm and pay for your order.</p><button class="primary" id="newOrder">Start a new order</button></div></div>
+<div class="modal" id="doneModal"><div class="dialog receipt"><div class="check">✓</div><div class="eyebrow">Order received on this kiosk</div><h2>Thank you!</h2><div class="order-number" id="orderNumber">CG-001</div><p id="receiptText">Please proceed to the cashier to confirm and pay for your order.</p>
+<div id="trackingPanel" style="text-align:left;background:#f0e5d6;border-radius:12px;padding:16px;margin:16px 0">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-family:Georgia,serif;font-size:1.15rem">Live order status</b><small id="trackingUpdated" style="color:#817365">Checking…</small></div>
+ <div id="trackingStatus" style="font-weight:800;color:#79553c;margin:12px 0 6px">Pending</div>
+ <div id="trackingMessage" style="font-size:.82rem;color:#817365">Waiting for the cashier to accept your order.</div>
+ <div id="trackingSteps" style="display:flex;gap:5px;margin-top:15px"></div>
+</div>
+<button class="primary" id="newOrder">Start a new order</button></div></div>
 <script>
 const photo='https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680732551.jpg';
 const menu={
@@ -44,7 +51,7 @@ const menu={
 {name:'Spanish Latte',prices:{Medium:120,Large:150},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680790982.jpg'},
 {name:'Honey Latte',prices:{Medium:120,Large:150},img:'https://raw.githubusercontent.com/raprappogi1234567-pixel/Cup-of-grace-/main/FB_IMG_1797680796880.jpg'}]
 };
-let category=Object.keys(menu)[0],selected=null,cart=[],orderMode="",customer={};
+let category=Object.keys(menu)[0],selected=null,cart=[],orderMode="",customer={},trackingTimer=null;
 const peso=n=>'₱'+Number(n).toLocaleString('en-PH');
 const cats=document.getElementById('categories'),products=document.getElementById('products');
 function renderCategories(){cats.innerHTML=Object.keys(menu).map(c=>'<button class="cat '+(c===category?'active':'')+'" data-cat="'+c+'">'+c+'</button>').join('');cats.querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderCategories();renderProducts()})}
@@ -55,10 +62,28 @@ document.getElementById('addCustom').onclick=()=>{const size=document.getElement
 document.getElementById('cancelCustom').onclick=()=>document.getElementById('customModal').classList.remove('show');
 document.getElementById('checkout').onclick=()=>document.getElementById('checkoutModal').classList.add('show');
 document.getElementById('cancelCheckout').onclick=()=>document.getElementById('checkoutModal').classList.remove('show');
-document.getElementById('placeOrder').onclick=async()=>{const button=document.getElementById('placeOrder');const name=document.getElementById('customerName').value.trim();if(!name){document.getElementById('customerName').focus();return}const subtotal=cart.reduce((s,x)=>s+(x.basePrice||x.price-(x.addonPrice||0))*x.qty,0);const addonsTotal=cart.reduce((s,x)=>s+(x.addonPrice||0)*x.qty,0);const total=subtotal+addonsTotal;const order='CG-'+Date.now().toString().slice(-7);const payment=document.getElementById('payment').value;const orderData={id:order,createdAt:new Date().toISOString(),orderType:'Order Here',customer:name,phone:'',address:'',paymentMethod:payment,items:cart.map(x=>({...x})),subtotal,addonsTotal,total,status:'Pending'};button.disabled=true;button.textContent='Sending order…';try{const response=await fetch('https://cup-of-grace-orders-api.cupofgrace-orders.workers.dev/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(orderData)});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.detail||result.error||'Order server error');document.getElementById('orderNumber').textContent=order;document.getElementById('receiptText').textContent='Thank you, '+name+'! Your total is '+peso(total)+'. Order Here · '+payment+'. Please show this order number to the cashier.';document.getElementById('checkoutModal').classList.remove('show');document.getElementById('doneModal').classList.add('show')}catch(error){console.error('Order submission failed:',error);alert('Your order was NOT sent. Please check the connection and try again.');}finally{button.disabled=false;button.textContent='Confirm order'}}
-document.getElementById('newOrder').onclick=()=>{cart=[];customer={};orderMode='';renderCart();document.getElementById('customerName').value='';document.getElementById('doneModal').classList.remove('show');document.body.classList.remove('ordering');document.getElementById('welcome').style.display='flex';window.scrollTo({top:0,behavior:'smooth'})};
+document.getElementById('placeOrder').onclick=async()=>{const button=document.getElementById('placeOrder');const name=document.getElementById('customerName').value.trim();if(!name){document.getElementById('customerName').focus();return}const subtotal=cart.reduce((s,x)=>s+(x.basePrice||x.price-(x.addonPrice||0))*x.qty,0);const addonsTotal=cart.reduce((s,x)=>s+(x.addonPrice||0)*x.qty,0);const total=subtotal+addonsTotal;const order='CG-'+Date.now().toString().slice(-7);const payment=document.getElementById('payment').value;const orderData={id:order,createdAt:new Date().toISOString(),orderType:'Order Here',customer:name,phone:'',address:'',paymentMethod:payment,items:cart.map(x=>({...x})),subtotal,addonsTotal,total,status:'Pending'};button.disabled=true;button.textContent='Sending order…';try{const response=await fetch('https://cup-of-grace-orders-api.cupofgrace-orders.workers.dev/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(orderData)});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.detail||result.error||'Order server error');document.getElementById('orderNumber').textContent=order;startTracking(order);document.getElementById('receiptText').textContent='Thank you, '+name+'! Your total is '+peso(total)+'. Order Here · '+payment+'. Please show this order number to the cashier.';document.getElementById('checkoutModal').classList.remove('show');document.getElementById('doneModal').classList.add('show')}catch(error){console.error('Order submission failed:',error);alert('Your order was NOT sent. Please check the connection and try again.');}finally{button.disabled=false;button.textContent='Confirm order'}}
+document.getElementById('newOrder').onclick=()=>{cart=[];customer={};orderMode='';renderCart();document.getElementById('customerName').value='';document.getElementById('doneModal').classList.remove('show');if(trackingTimer)clearInterval(trackingTimer);trackingTimer=null;document.body.classList.remove('ordering');document.getElementById('welcome').style.display='flex';window.scrollTo({top:0,behavior:'smooth'})};
 document.getElementById('orderHere').onclick=()=>{orderMode='Order Here';startMenu()};
 function startMenu(){document.getElementById('welcome').style.display='none';document.body.classList.add('ordering');document.getElementById('modeLabel').textContent='Order Here · Freshly made with grace';window.scrollTo({top:0,behavior:'smooth'})}
+
+
+const trackingStages=['Pending','Accepted','Preparing','Ready','Completed'];
+const trackingMessages={Pending:'Your order has been received. Waiting for the cashier to accept it.',Accepted:'The cashier accepted your order.',Preparing:'Your drinks are now being prepared. ☕',Ready:'Your order is ready! Please proceed to the pickup counter.',Completed:'Order completed. Thank you for choosing Cup of Grace! ❤️',Rejected:'Sorry, the cashier could not accept this order. Please ask the cashier for help.'};
+async function refreshTracking(id){
+ try{
+  const r=await fetch('https://cup-of-grace-orders-api.cupofgrace-orders.workers.dev/orders/'+encodeURIComponent(id),{cache:'no-store'});
+  if(!r.ok)throw Error('Status unavailable');
+  const o=await r.json();if(!o||!o.id)throw Error('Order not found');
+  const status=o.status||'Pending',idx=trackingStages.indexOf(status);
+  document.getElementById('trackingStatus').textContent=status;
+  document.getElementById('trackingMessage').textContent=trackingMessages[status]||'Please ask the cashier for an update.';
+  document.getElementById('trackingUpdated').textContent='Updated '+new Date().toLocaleTimeString();
+  document.getElementById('trackingSteps').innerHTML=trackingStages.map((s,i)=>'<div title="'+s+'" style="height:8px;flex:1;border-radius:8px;background:'+(idx>=i?'#79553c':'#d8cabb')+'"></div>').join('');
+  if(status==='Completed'||status==='Rejected'){if(trackingTimer)clearInterval(trackingTimer);trackingTimer=null}
+ }catch(e){document.getElementById('trackingUpdated').textContent='Reconnecting…'}
+}
+function startTracking(id){if(trackingTimer)clearInterval(trackingTimer);refreshTracking(id);trackingTimer=setInterval(()=>refreshTracking(id),4000)}
 
 renderCategories();renderProducts();renderCart();
 </script>
